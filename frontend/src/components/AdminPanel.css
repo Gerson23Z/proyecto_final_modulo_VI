@@ -1,0 +1,122 @@
+.admin-panel {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+.admin-button {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 10px 20px;
+  background-color: #0d47a1;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+
+.admin-button:hover {
+  background-color: #1565c0;
+}
+
+.admin-card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.admin-card h3 {
+  margin-top: 0;
+  color: #0d47a1;
+}
+
+.admin-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-card label {
+  font-weight: bold;
+}
+
+.admin-card input,
+.admin-card select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.admin-card button {
+  padding: 10px;
+  background-color: #0d47a1;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.admin-card button:hover {
+  background-color: #1565c0;
+}
+
+.admin-card button[type="button"] {
+  background-color: #b71c1c;
+}
+
+.admin-card button[type="button"]:hover {
+  background-color: #d32f2f;
+}
+
+.admin-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.admin-card li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.admin-card li:last-child {
+  border-bottom: none;
+}
+
+.admin-card li button {
+  margin-left: 10px;
+}
+
+.sales-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sale-item {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.sale-item h3 {
+  margin-top: 0;
+  color: #0d47a1;
+}
+
+.sale-item ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sale-item li {
+  padding: 5px 0;
+}

@@ -1,0 +1,23 @@
+# Dependencias
+/backend/node_modules/
+/frontend/node_modules/
+
+# Archivos de entorno
+/backend/.env
+
+# Subidas de archivos
+/backend/uploads/
+
+# Logs
+*.log
+
+# Pruebas y cobertura
+/backend/coverage/
+/frontend/coverage/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Build
+frontend/build/
