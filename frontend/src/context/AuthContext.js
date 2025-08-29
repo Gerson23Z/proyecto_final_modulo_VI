@@ -1,31 +1,19 @@
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState } from 'react';
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const nombre = localStorage.getItem('nombre');
-    const tipoCuenta = localStorage.getItem('tipoCuenta');
-    if (token && nombre && tipoCuenta) {
-      setUser({ nombre, tipoCuenta });
-    }
-  }, []);
-
-  const login = (token, nombre, tipoCuenta) => {
+  const login = (token, nombre, email, tipoCuenta) => {
     localStorage.setItem('token', token);
-    localStorage.setItem('nombre', nombre);
-    localStorage.setItem('tipoCuenta', tipoCuenta);
-    setUser({ nombre, tipoCuenta });
+    setUser({ id: JSON.parse(atob(token.split('.')[1])).id, nombre, email, tipoCuenta });
   };
 
-  const logout = () => {
+  const logout = (navigate) => {
     localStorage.removeItem('token');
-    localStorage.removeItem('nombre');
-    localStorage.removeItem('tipoCuenta');
     setUser(null);
+    navigate('/login');
   };
 
   return (

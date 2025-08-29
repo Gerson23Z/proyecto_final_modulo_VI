@@ -21,7 +21,7 @@ export default function Login() {
       });
       const data = await response.json();
       if (response.ok) {
-        login(data.token, data.nombre, data.tipoCuenta);
+        login(data.token, data.nombre, data.email, data.tipoCuenta);
         navigate('/');
       } else {
         alert(data.mensaje);

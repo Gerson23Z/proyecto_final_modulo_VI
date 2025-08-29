@@ -1,11 +1,12 @@
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function Header({ toggleSidebar }) {
   const { user, logout } = useContext(AuthContext);
   const { cartItems } = useContext(CartContext);
+  const navigate = useNavigate();
 
   const itemCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
@@ -46,7 +47,8 @@ export default function Header({ toggleSidebar }) {
         {user && (
           <>
             <span>Bienvenido, {user.nombre}</span>
-            <button onClick={logout}>Cerrar Sesión</button>
+            <Link to="/perfil">Mi Perfil</Link>
+            <button onClick={() => logout(navigate)}>Cerrar Sesión</button>
           </>
         )}
       </nav>

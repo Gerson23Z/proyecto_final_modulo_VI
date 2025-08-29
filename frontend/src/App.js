@@ -17,6 +17,7 @@ import ProductsPage from './components/ProductsPage';
 import SearchProducts from './components/SearchProducts';
 import CategoryManagement from './components/CategoryManagement';
 import ProductManagement from './components/ProductManagement';
+import UserProfile from './components/UserProfile';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 
@@ -56,6 +57,7 @@ export default function App() {
                 <Route path="/administrar/productos" element={<ProductManagement />} />
                 <Route path="/carrito" element={<Cart />} />
                 <Route path="/buscar" element={<SearchProducts />} />
+                <Route path="/perfil" element={<UserProfile />} />
               </Routes>
             </main>
             <footer />

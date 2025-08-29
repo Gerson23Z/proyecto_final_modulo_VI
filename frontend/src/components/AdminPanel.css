@@ -1,122 +1,77 @@
 .admin-panel {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 20px;
-}
-
-.admin-button {
-  display: inline-block;
-  margin-bottom: 20px;
-  padding: 10px 20px;
-  background-color: #0d47a1;
-  color: white;
-  text-decoration: none;
-  border-radius: 5px;
-  font-size: 16px;
-  transition: background-color 0.3s;
-}
-
-.admin-button:hover {
-  background-color: #1565c0;
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1rem;
 }
 
 .admin-card {
-  background: white;
-  padding: 20px;
-  margin-bottom: 20px;
+  background: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .admin-card h3 {
   margin-top: 0;
-  color: #0d47a1;
+  color: #333;
 }
 
-.admin-card form {
+form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 1rem;
 }
 
-.admin-card label {
+label {
   font-weight: bold;
+  color: #555;
 }
 
-.admin-card input,
-.admin-card select {
-  padding: 10px;
+input {
+  padding: 0.5rem;
   border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 16px;
+  border-radius: 4px;
+  font-size: 1rem;
 }
 
-.admin-card button {
-  padding: 10px;
-  background-color: #0d47a1;
-  color: white;
+button {
+  padding: 0.5rem 1rem;
+  background: #007bff;
+  color: #fff;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  font-size: 1rem;
 }
 
-.admin-card button:hover {
-  background-color: #1565c0;
-}
-
-.admin-card button[type="button"] {
-  background-color: #b71c1c;
-}
-
-.admin-card button[type="button"]:hover {
-  background-color: #d32f2f;
-}
-
-.admin-card ul {
-  list-style: none;
-  padding: 0;
-}
-
-.admin-card li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.admin-card li:last-child {
-  border-bottom: none;
-}
-
-.admin-card li button {
-  margin-left: 10px;
+button:hover {
+  background: #0056b3;
 }
 
 .sales-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 
 .sale-item {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid #eee;
+  padding: 1rem;
+  border-radius: 4px;
 }
 
-.sale-item h3 {
-  margin-top: 0;
-  color: #0d47a1;
+.toggle-password-button {
+  background: #6c757d;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
 }
 
-.sale-item ul {
-  list-style: none;
-  padding: 0;
-}
-
-.sale-item li {
-  padding: 5px 0;
+.toggle-password-button:hover {
+  background: #5a6268;
 }

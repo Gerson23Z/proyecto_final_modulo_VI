@@ -5,6 +5,8 @@ const {
   loginCliente,
   getClientes,
   updateCliente,
+  updateOwnProfile,
+  getUserProfile,
   deleteCliente,
   createCategoria,
   getCategorias,
@@ -16,6 +18,7 @@ const {
   getProductos,
   processVenta,
   getVentas,
+  getUserVentas,
 } = require('../controllers/indexControllers');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
@@ -70,6 +73,8 @@ const isAdmin = (req, res, next) => {
 router.post('/clientes', createCliente);
 router.get('/clientes', authenticateToken, isAdmin, getClientes);
 router.put('/clientes/:id', authenticateToken, isAdmin, updateCliente);
+router.put('/perfil', authenticateToken, updateOwnProfile);
+router.get('/perfil', authenticateToken, getUserProfile);
 router.delete('/clientes/:id', authenticateToken, isAdmin, deleteCliente);
 
 // Rutas de autenticación
@@ -90,5 +95,6 @@ router.get('/productos', getProductos);
 // Rutas de ventas
 router.post('/ventas', authenticateToken, processVenta);
 router.get('/ventas', authenticateToken, isAdmin, getVentas);
+router.get('/mis-compras', authenticateToken, getUserVentas);
 
 module.exports = router;

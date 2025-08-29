@@ -33,11 +33,11 @@ const loginCliente = async (req, res) => {
       return res.status(400).json({ mensaje: 'Credenciales inválidas' });
     }
     const token = jwt.sign(
-      { id: cliente._id, nombre: cliente.nombre, tipoCuenta: cliente.tipoCuenta },
+      { id: cliente._id, nombre: cliente.nombre, email: cliente.email, tipoCuenta: cliente.tipoCuenta },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
-    res.json({ mensaje: 'Inicio de sesión exitoso', token, nombre: cliente.nombre, tipoCuenta: cliente.tipoCuenta });
+    res.json({ mensaje: 'Inicio de sesión exitoso', token, nombre: cliente.nombre, email: cliente.email, tipoCuenta: cliente.tipoCuenta });
   } catch (error) {
     console.error('Error al iniciar sesión:', error);
     res.status(500).json({ mensaje: 'Error al iniciar sesión' });
@@ -56,12 +56,13 @@ const getClientes = async (req, res) => {
 
 const updateCliente = async (req, res) => {
   try {
+    const { id } = req.params;
     const { nombre, email, direccion, password, tipoCuenta } = req.body;
     const updateData = { nombre, email, direccion, tipoCuenta };
-    if (password && password.trim()) {
+    if (password) {
       updateData.password = await bcrypt.hash(password, 10);
     }
-    const cliente = await Cliente.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const cliente = await Cliente.findByIdAndUpdate(id, updateData, { new: true });
     if (!cliente) {
       return res.status(404).json({ mensaje: 'Cliente no encontrado' });
     }
@@ -72,9 +73,60 @@ const updateCliente = async (req, res) => {
   }
 };
 
+const updateOwnProfile = async (req, res) => {
+  try {
+    const { nombre, email, direccion, password, currentPassword } = req.body;
+    const cliente = await Cliente.findById(req.cliente.id);
+    if (!cliente) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+
+    // Verify current password if new password is provided
+    if (password) {
+      const isMatch = await bcrypt.compare(currentPassword, cliente.password);
+      if (!isMatch) {
+        return res.status(400).json({ mensaje: 'Contraseña actual incorrecta' });
+      }
+      cliente.password = await bcrypt.hash(password, 10);
+    }
+
+    // Update other fields if provided
+    if (nombre) cliente.nombre = nombre;
+    if (email) {
+      // Check for duplicate email
+      const emailExists = await Cliente.findOne({ email, _id: { $ne: req.cliente.id } });
+      if (emailExists) {
+        return res.status(400).json({ mensaje: 'El email ya está en uso' });
+      }
+      cliente.email = email;
+    }
+    if (direccion) cliente.direccion = direccion;
+
+    await cliente.save();
+    res.json({ mensaje: 'Perfil actualizado con éxito', cliente: { nombre: cliente.nombre, email: cliente.email, direccion: cliente.direccion, tipoCuenta: cliente.tipoCuenta } });
+  } catch (error) {
+    console.error('Error al actualizar perfil:', error);
+    res.status(500).json({ mensaje: 'Error al actualizar perfil' });
+  }
+};
+
+const getUserProfile = async (req, res) => {
+  try {
+    const cliente = await Cliente.findById(req.cliente.id).select('nombre email direccion tipoCuenta');
+    if (!cliente) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+    res.json(cliente);
+  } catch (error) {
+    console.error('Error al obtener perfil:', error);
+    res.status(500).json({ mensaje: 'Error al obtener perfil' });
+  }
+};
+
 const deleteCliente = async (req, res) => {
   try {
-    const cliente = await Cliente.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    const cliente = await Cliente.findByIdAndDelete(id);
     if (!cliente) {
       return res.status(404).json({ mensaje: 'Cliente no encontrado' });
     }
@@ -113,8 +165,9 @@ const getCategorias = async (req, res) => {
 
 const updateCategoria = async (req, res) => {
   try {
+    const { id } = req.params;
     const { nombre } = req.body;
-    const categoria = await Categoria.findByIdAndUpdate(req.params.id, { nombre }, { new: true });
+    const categoria = await Categoria.findByIdAndUpdate(id, { nombre }, { new: true });
     if (!categoria) {
       return res.status(404).json({ mensaje: 'Categoría no encontrada' });
     }
@@ -127,7 +180,8 @@ const updateCategoria = async (req, res) => {
 
 const deleteCategoria = async (req, res) => {
   try {
-    const categoria = await Categoria.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    const categoria = await Categoria.findByIdAndDelete(id);
     if (!categoria) {
       return res.status(404).json({ mensaje: 'Categoría no encontrada' });
     }
@@ -141,25 +195,8 @@ const deleteCategoria = async (req, res) => {
 const createProducto = async (req, res) => {
   try {
     const { nombre, precio, categoria, stock } = req.body;
-
-    const stockNumber = Number(stock);
-    if (isNaN(stockNumber) || stockNumber < 0) {
-      return res.status(400).json({ mensaje: 'El stock debe ser un número válido mayor o igual a 0' });
-    }
-
-    let imagen = '';
-    if (req.file) {
-      imagen = `/uploads/${req.file.filename}`;
-    } else if (req.body.imagenUrl) {
-      imagen = req.body.imagenUrl;
-    } else {
-      return res.status(400).json({ mensaje: 'Se requiere una imagen o URL' });
-    }
-    const productoExistente = await Producto.findOne({ nombre });
-    if (productoExistente) {
-      return res.status(400).json({ mensaje: 'El producto ya existe' });
-    }
-    const producto = new Producto({ nombre, precio, imagen, categoria, stock: stockNumber });
+    const imagen = req.file ? `/uploads/${req.file.filename}` : req.body.imagen;
+    const producto = new Producto({ nombre, precio, imagen, categoria, stock });
     await producto.save();
     res.status(201).json({ mensaje: 'Producto creado con éxito', producto });
   } catch (error) {
@@ -170,14 +207,10 @@ const createProducto = async (req, res) => {
 
 const getProductos = async (req, res) => {
   try {
-    const { categoria, page = 1, limit = 10, search } = req.query;
-    const query = {};
-    if (categoria) query.categoria = categoria;
-    if (search) query.nombre = { $regex: search, $options: 'i' };
-    const skip = (page - 1) * limit;
-    const productos = await Producto.find(query).populate('categoria').skip(skip).limit(parseInt(limit));
-    const total = await Producto.countDocuments(query);
-    res.json({ products: productos, totalPages: Math.ceil(total / limit) });
+    const { categoria } = req.query;
+    const query = categoria ? { categoria } : {};
+    const productos = await Producto.find(query).populate('categoria');
+    res.json({ products: productos });
   } catch (error) {
     console.error('Error al obtener productos:', error);
     res.status(500).json({ mensaje: 'Error al obtener productos' });
@@ -186,22 +219,22 @@ const getProductos = async (req, res) => {
 
 const updateProducto = async (req, res) => {
   try {
+    const { id } = req.params;
     const { nombre, precio, categoria, stock } = req.body;
-    let updateData = { nombre, precio, categoria, stock };
+    const updateData = { nombre, precio, categoria, stock };
     if (req.file) {
-      updateData.imagen = `/uploads/${req.file.filename}`;
-      const producto = await Producto.findById(req.params.id);
-      if (producto && producto.imagen.startsWith('/uploads/')) {
+      updateData.imagen = `/Uploads/${req.file.filename}`;
+      const producto = await Producto.findById(id);
+      if (producto.imagen) {
+        const oldImagePath = path.join(__dirname, '..', producto.imagen);
         try {
-          await fs.unlink(path.join(__dirname, '..', producto.imagen));
+          await fs.unlink(oldImagePath);
         } catch (err) {
           console.error('Error al eliminar imagen antigua:', err);
         }
       }
-    } else if (req.body.imagenUrl) {
-      updateData.imagen = req.body.imagenUrl;
     }
-    const producto = await Producto.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const producto = await Producto.findByIdAndUpdate(id, updateData, { new: true });
     if (!producto) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
@@ -214,13 +247,15 @@ const updateProducto = async (req, res) => {
 
 const deleteProducto = async (req, res) => {
   try {
-    const producto = await Producto.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    const producto = await Producto.findByIdAndDelete(id);
     if (!producto) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
-    if (producto.imagen.startsWith('/uploads/')) {
+    if (producto.imagen) {
+      const imagePath = path.join(__dirname, '..', producto.imagen);
       try {
-        await fs.unlink(path.join(__dirname, '..', producto.imagen));
+        await fs.unlink(imagePath);
       } catch (err) {
         console.error('Error al eliminar imagen:', err);
       }
@@ -273,11 +308,25 @@ const getVentas = async (req, res) => {
   }
 };
 
+const getUserVentas = async (req, res) => {
+  try {
+    const ventas = await Venta.find({ usuario: req.cliente.id })
+      .populate('usuario')
+      .populate('items.producto');
+    res.json(ventas);
+  } catch (error) {
+    console.error('Error al obtener historial de compras:', error);
+    res.status(500).json({ mensaje: 'Error al obtener historial de compras' });
+  }
+};
+
 module.exports = {
   createCliente,
   loginCliente,
   getClientes,
   updateCliente,
+  updateOwnProfile,
+  getUserProfile,
   deleteCliente,
   createCategoria,
   getCategorias,
@@ -289,4 +338,5 @@ module.exports = {
   deleteProducto,
   processVenta,
   getVentas,
+  getUserVentas,
 };
